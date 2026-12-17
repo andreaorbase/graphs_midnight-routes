@@ -1,0 +1,12 @@
+/* Styles will follow the design sketch. */
+body {
+  margin: 0;
+  font-family: sans-serif;
+  background: #0b0d14;
+  color: #e6e6e6;
+  text-align: center;
+}
+
+canvas {
+  background: #141826;
+}
