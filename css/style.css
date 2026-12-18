@@ -1,12 +1,30 @@
 /* Styles will follow the design sketch. */
 body {
   margin: 0;
+  padding: 16px;
   font-family: sans-serif;
   background: #0b0d14;
   color: #e6e6e6;
   text-align: center;
 }
 
+.legend {
+  color: #9ca3af;
+  font-size: 14px;
+}
+
+button {
+  margin-bottom: 12px;
+  padding: 8px 16px;
+  border: none;
+  border-radius: 6px;
+  background: #a855f7;
+  color: white;
+  font-size: 14px;
+  cursor: pointer;
+}
+
 canvas {
   background: #141826;
+  border-radius: 8px;
 }
