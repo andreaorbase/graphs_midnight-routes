@@ -4,6 +4,8 @@ A spooky jeepney race through a city after midnight. The player drives from Stop
 
 CMSC 142 Final Project: Graph Application.
 
+![Midnight Route screenshot](docs/screenshot.png)
+
 ## Problem
 
 CS students learn BFS, DFS, Dijkstra, and A* from slides and code, but it is hard to see how they behave differently on the same map. Midnight Route makes them race on the same graph and shows each one's route, cost, and stops explored side by side.
