@@ -4,10 +4,19 @@
 const canvas = document.getElementById("map");
 const ctx = canvas.getContext("2d");
 
-let map = generateMap();
+let map;
 
-function drawMap({ graph, start, goal }) {
+function newMap() {
+  map = generateMap();
+  map.decor = generateDecor(map.graph, canvas.width, canvas.height);
+  drawMap(map);
+}
+
+function drawMap({ graph, start, goal, decor }) {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Buildings and trees go under everything else
+  drawDecor(ctx, decor);
 
   // Roads
   for (const road of graph.allRoads()) {
@@ -53,9 +62,7 @@ function drawMap({ graph, start, goal }) {
   }
 }
 
-document.getElementById("newMap").addEventListener("click", () => {
-  map = generateMap();
-  drawMap(map);
-});
+document.getElementById("newMap").addEventListener("click", newMap);
 
-drawMap(map);
+// Wait for the building and tree images, then draw the first map
+loadDecorImages(newMap);
