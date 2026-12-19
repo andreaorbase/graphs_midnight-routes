@@ -367,3 +367,19 @@ select {
   background: transparent;
   font-size: 22px;
 }
+
+/* Legend words in their own colors */
+.help-legend .c-gray { color: #9ca3af; }
+.help-legend .c-purple { color: #c084fc; }
+.help-legend .c-yellow { color: #facc15; }
+
+/* Thin purple border around the main map */
+#map {
+  border: 2px solid #a855f7;
+  box-sizing: border-box;
+}
+
+/* Result shown in the line above the map */
+.status.win { color: #22c55e; font-weight: bold; }
+.status.tie { color: #facc15; font-weight: bold; }
+.status.lose { color: #ef4444; font-weight: bold; }

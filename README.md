@@ -38,7 +38,7 @@ A* uses straight-line distance to Stop B as its heuristic. Since every road cost
 1. Click a stop with a yellow ring to drive there. Click the ? button in the bottom-right corner for a quick guide. Only stops connected to your current stop can be clicked.
 2. Use Undo or Restart Route if you change your mind.
 3. When you reach Stop B, your route is locked and the opponents unlock.
-4. Pick one of the 5 rivals. The small graph on the right shows how it thinks: yellow stops are waiting to be checked, blue stops have been checked, and its final route is drawn in orange.
+4. Pick one of the 5 rivals. The small graph on the right shows how it thinks: from each stop it checks, the search spreads along all of that stop's roads at once. Yellow stops are waiting to be checked, blue stops and roads have been searched, and its final route is drawn in orange.
 5. The results card compares your cost and steps with the rival's. You can then pick another rival on the same map.
 
 ## Rules

@@ -5,7 +5,8 @@
 //   cost      - total cost of that path
 //   explored  - how many stops it expanded (took out of its stack/queue and checked)
 //   events    - what it did, in order, for the animation:
-//               { type: "discover", stop }  stop was added to the stack/queue
+//               { type: "discover", stop, from }  stop was added to the stack/queue,
+//                                                found by looking along the road from "from"
 //               { type: "expand", stop }    stop was taken out and checked
 
 // Follow parent links back from goal to start
@@ -43,7 +44,7 @@ function dfs(graph, start, goal) {
 
     for (const next of graph.neighbors(current).keys()) {
       if (!done.has(next)) {
-        if (!seen.has(next)) events.push({ type: "discover", stop: next });
+        if (!seen.has(next)) events.push({ type: "discover", stop: next, from: current });
         seen.add(next);
         parent.set(next, current); // latest parent wins, like a real DFS
         stack.push(next);
@@ -72,7 +73,7 @@ function bfs(graph, start, goal) {
         seen.add(next);
         parent.set(next, current);
         queue.push(next);
-        events.push({ type: "discover", stop: next });
+        events.push({ type: "discover", stop: next, from: current });
       }
     }
   }
@@ -108,7 +109,7 @@ function bestFirst(graph, start, goal, priority) {
       if (done.has(next)) continue;
       const newG = g.get(current) + road.cost;
       if (!g.has(next) || newG < g.get(next)) {
-        if (!open.has(next)) events.push({ type: "discover", stop: next });
+        if (!open.has(next)) events.push({ type: "discover", stop: next, from: current });
         g.set(next, newG);
         parent.set(next, current);
         open.set(next, priority(newG, h(next)));

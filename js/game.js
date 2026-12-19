@@ -53,8 +53,9 @@ function undo() {
 // Which stop (if any) is at this mouse position?
 function stopAt(event) {
   const rect = canvas.getBoundingClientRect();
-  const x = (event.clientX - rect.left) * (canvas.width / rect.width);
-  const y = (event.clientY - rect.top) * (canvas.height / rect.height);
+  // clientLeft/clientTop skip the border, clientWidth/clientHeight are the inside size
+  const x = (event.clientX - rect.left - canvas.clientLeft) * (canvas.width / canvas.clientWidth);
+  const y = (event.clientY - rect.top - canvas.clientTop) * (canvas.height / canvas.clientHeight);
   for (const [id, s] of map.graph.stops) {
     if (Math.hypot(s.x - x, s.y - y) <= 16) return id;
   }
@@ -81,6 +82,7 @@ function update() {
   drawMini();
   stepsText.textContent = player.path.length - 1;
   costText.textContent = player.cost;
+  statusText.className = "status";
   statusText.textContent = player.finished
     ? `You reached Stop B with a total cost of ${player.cost}. Now choose your opponent.`
     : "Click a highlighted stop to drive there.";

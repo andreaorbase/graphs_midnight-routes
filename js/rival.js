@@ -12,10 +12,21 @@ const speedSelect = document.getElementById("speed");
 const resultsBox = document.getElementById("results");
 
 let rival = null; // { info, result }
-let timer = null;
+let frame = null; // animation frame id
 
 // What the animation has shown so far
-let view = { discovered: new Set(), expanded: new Set(), current: null, pathShown: 0 };
+function emptyView() {
+  return {
+    discovered: new Set(), // yellow: waiting to check
+    expanded: new Set(),   // blue: checked
+    current: null,         // white ring: being checked now
+    treeRoads: [],         // roads the search has spread along: [from, to]
+    growing: null,         // roads spreading out right now: { from, tos, t }
+    pathShown: 0,          // how many roads of the final route are drawn
+    pathT: 0,              // how far the next route road has grown (0 to 1)
+  };
+}
+let view = emptyView();
 
 // ---------- Buttons ----------
 
@@ -53,7 +64,7 @@ function setRivalLocked(locked) {
 function resetRival() {
   stopAnimation();
   rival = null;
-  view = { discovered: new Set(), expanded: new Set(), current: null, pathShown: 0 };
+  view = emptyView();
   rivalAbout.textContent = "";
   resultsBox.classList.add("hidden");
   for (const btn of rivalButtons.children) btn.classList.remove("active");
@@ -71,37 +82,67 @@ function chooseRival(id) {
   rivalAbout.textContent = `${info.name} (${info.algo}): ${info.about}`;
   resultsBox.classList.add("hidden");
   replayButton.disabled = false;
+  statusText.textContent = `${info.name} is searching for a route...`;
 
-  view = { discovered: new Set(), expanded: new Set(), current: null, pathShown: 0 };
-  drawMini();
+  // Group the events into steps: one stop is checked, and all the new stops
+  // it finds along its roads are spread to at the same time.
+  const steps = [];
+  for (const e of rival.result.events) {
+    if (e.type === "expand") steps.push({ stop: e.stop, found: [] });
+    else if (e.from !== undefined) steps[steps.length - 1].found.push(e.stop);
+  }
 
-  const events = rival.result.events;
+  view = emptyView();
+  view.discovered.add(map.start);
+
   const path = rival.result.path;
   let i = 0;
+  let stepStart = performance.now();
 
-  // Part 1: show each discover/expand step. Part 2: draw the final route road by road.
-  timer = setInterval(() => {
-    if (i < events.length) {
-      const e = events[i++];
-      if (e.type === "discover") view.discovered.add(e.stop);
-      else {
-        view.expanded.add(e.stop);
-        view.current = e.stop;
+  function tick(now) {
+    const duration = Number(speedSelect.value);
+    const t = Math.min(1, (now - stepStart) / duration);
+
+    if (i < steps.length) {
+      // Part 1: the search spreads out from the stop being checked
+      const step = steps[i];
+      view.current = step.stop;
+      view.expanded.add(step.stop);
+      view.growing = { from: step.stop, tos: step.found, t };
+      if (t >= 1) {
+        for (const to of step.found) {
+          view.discovered.add(to);
+          view.treeRoads.push([step.stop, to]);
+        }
+        view.growing = null;
+        i++;
+        stepStart = now;
       }
     } else if (view.pathShown < path.length - 1) {
+      // Part 2: the final route is drawn road by road
       view.current = null;
-      view.pathShown++;
+      view.pathT = Math.min(1, (now - stepStart) / (duration * 0.6));
+      if (view.pathT >= 1) {
+        view.pathShown++;
+        view.pathT = 0;
+        stepStart = now;
+      }
     } else {
-      stopAnimation();
+      drawMini();
+      frame = null;
       showResults();
+      return;
     }
+
     drawMini();
-  }, Number(speedSelect.value));
+    frame = requestAnimationFrame(tick);
+  }
+  frame = requestAnimationFrame(tick);
 }
 
 function stopAnimation() {
-  if (timer) clearInterval(timer);
-  timer = null;
+  if (frame) cancelAnimationFrame(frame);
+  frame = null;
 }
 
 // ---------- Results card ----------
@@ -127,6 +168,10 @@ function showResults() {
     <p class="note">Cheapest possible cost on this map: ${best}. Try another opponent.</p>
   `;
   resultsBox.classList.remove("hidden");
+
+  // Also show the result in the line above the map
+  statusText.textContent = `${verdict} Your cost: ${you.cost}. ${rival.info.name}'s cost: ${r.cost}.`;
+  statusText.className = `status ${cls}`;
 }
 
 // ---------- Drawing the small graph ----------
@@ -163,11 +208,32 @@ function drawMini() {
     mctx.globalAlpha = 1;
   }
 
-  // Rival's route, drawn so far
+  // Roads the search has already spread along
+  for (const [a, b] of view.treeRoads) {
+    miniLine(graph.stops.get(a), graph.stops.get(b), "#60a5fa", 7);
+  }
+
+  // Roads being spread along right now, all at the same time
+  if (view.growing) {
+    const p = graph.stops.get(view.growing.from);
+    for (const to of view.growing.tos) {
+      const q = graph.stops.get(to);
+      const t = view.growing.t;
+      miniLine(p, { x: p.x + (q.x - p.x) * t, y: p.y + (q.y - p.y) * t }, "#facc15", 8);
+    }
+  }
+
+  // Rival's route, drawn so far (the newest road grows in)
   if (rival) {
     const path = rival.result.path;
     for (let i = 1; i <= view.pathShown; i++) {
-      miniLine(graph.stops.get(path[i - 1]), graph.stops.get(path[i]), "#f97316", 9);
+      miniLine(graph.stops.get(path[i - 1]), graph.stops.get(path[i]), "#f97316", 10);
+    }
+    if (view.pathShown < path.length - 1 && view.pathT > 0) {
+      const p = graph.stops.get(path[view.pathShown]);
+      const q = graph.stops.get(path[view.pathShown + 1]);
+      const t = view.pathT;
+      miniLine(p, { x: p.x + (q.x - p.x) * t, y: p.y + (q.y - p.y) * t }, "#f97316", 10);
     }
   }
 
@@ -187,7 +253,16 @@ function drawMini() {
   }
 
   // Stops: gray = untouched, yellow = waiting to check, blue = checked
+  const pulse = 1 + 0.25 * Math.sin(performance.now() / 150);
   for (const [id, s] of graph.stops) {
+    // Stops waiting to check glow together, to show the whole frontier at once
+    if (frame && view.discovered.has(id) && !view.expanded.has(id)) {
+      mctx.beginPath();
+      mctx.arc(s.x, s.y, 22 * pulse, 0, Math.PI * 2);
+      mctx.fillStyle = "rgba(250, 204, 21, 0.25)";
+      mctx.fill();
+    }
+
     const big = id === start || id === goal;
     let color = "#6b7280";
     if (view.discovered.has(id)) color = "#facc15";
