@@ -132,7 +132,8 @@ function generateMap(cols = 6, rows = 4, cell = 140) {
   for (const road of allRoads) {
     const length = graph.distance(road.a, road.b);
     const danger = haunted.has(road) ? Math.round(rand(60, 150)) : 0;
-    graph.setRoad(road.a, road.b, Math.round(length + danger), danger);
+    // Round up so cost is never less than length (keeps A* correct)
+    graph.setRoad(road.a, road.b, Math.ceil(length) + danger, danger);
   }
 
   return { graph, start, goal };

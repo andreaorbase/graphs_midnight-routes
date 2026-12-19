@@ -1,6 +1,6 @@
 # Midnight Route
 
-A spooky jeepney race through a city after midnight. The player drives from Stop A to Stop B and tries to get there with the lowest total cost. Before each race, the player picks a rival driver powered by a graph algorithm, and both drive the same map.
+A spooky jeepney race through a city after midnight. The player drives from Stop A to Stop B and tries to get there with the lowest total cost. After reaching B, the player picks a rival driver powered by a graph algorithm and watches it solve the same map.
 
 CMSC 142 Final Project: Graph Application.
 
@@ -33,6 +33,14 @@ A* uses straight-line distance to Stop B as its heuristic. Since every road cost
 
 "Stops explored" means the stops an algorithm expands (removes from its queue or stack).
 
+## How to Play
+
+1. Click a stop with a yellow ring to drive there. Only stops connected to your current stop can be clicked.
+2. Use Undo or Restart Route if you change your mind.
+3. When you reach Stop B, your route is locked and the opponents unlock.
+4. Pick one of the 5 rivals. The small graph on the right shows how it thinks: yellow stops are waiting to be checked, blue stops have been checked, and its final route is drawn in orange.
+5. The results card compares your cost and steps with the rival's. You can then pick another rival on the same map.
+
 ## Rules
 
 - All road costs are shown before choosing.
@@ -42,9 +50,11 @@ A* uses straight-line distance to Stop B as its heuristic. Since every road cost
 ## Features
 
 - New random map every game
-- Pick a rival, then both drive the same map
-- Stats card: total cost, number of stops, stops explored
-- Replay of the player's route next to the rival's route
+- Steps and total cost counter while driving
+- Rivals unlock after reaching B, so the player cannot copy them
+- Step-by-step animation of each algorithm, with Replay and speed control
+- Results card: total cost, steps, stops explored, and Win, Tie, or Lose
+- Shows the cheapest possible cost on the map after each result
 
 ## Project Structure
 
@@ -55,7 +65,8 @@ assets/             Building, house, and tree images (decoration only)
 js/graph.js         Graph class (adjacency list) and map generation
 js/decor.js         Places buildings, houses, and trees along the roads
 js/algorithms.js    DFS, BFS, Greedy Best-First, Dijkstra, A*
-js/game.js          Canvas drawing, player controls, race and replay
+js/rival.js         Opponent buttons, algorithm animation, results card
+js/game.js          Main map drawing and player controls
 ```
 
 ## Setup and Run

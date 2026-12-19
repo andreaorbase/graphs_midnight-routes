@@ -1,4 +1,3 @@
-/* Styles will follow the design sketch. */
 body {
   margin: 0;
   padding: 16px;
@@ -8,15 +7,48 @@ body {
   text-align: center;
 }
 
+h1 {
+  margin: 8px 0;
+}
+
 .legend {
   color: #9ca3af;
   font-size: 14px;
 }
 
-.game {
-  width: 900px;
-  max-width: 100%;
+/* ---------- Layout: player map on the left, rival on the right ---------- */
+
+.layout {
+  display: flex;
+  gap: 20px;
+  max-width: 1500px;
   margin: 0 auto;
+  align-items: flex-start;
+}
+
+.game {
+  flex: 3;
+  min-width: 0;
+}
+
+.rival {
+  flex: 2;
+  min-width: 320px;
+  padding: 14px;
+  border-radius: 8px;
+  background: #11141f;
+  text-align: left;
+  transition: opacity 0.3s;
+}
+
+@media (max-width: 1100px) {
+  .layout {
+    flex-direction: column;
+  }
+  .rival {
+    width: 100%;
+    box-sizing: border-box;
+  }
 }
 
 canvas {
@@ -25,6 +57,8 @@ canvas {
   background: #141826;
   border-radius: 8px;
 }
+
+/* ---------- Player controls ---------- */
 
 .bar {
   display: flex;
@@ -52,6 +86,11 @@ button.secondary {
   background: #374151;
 }
 
+button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
 .counter {
   padding: 8px 14px;
   border-radius: 6px;
@@ -67,4 +106,131 @@ button.secondary {
   color: #9ca3af;
   font-size: 14px;
   text-align: left;
+}
+
+/* ---------- Rival panel ---------- */
+
+.rival h2 {
+  margin: 0 0 10px;
+  font-size: 18px;
+}
+
+.rival.locked {
+  opacity: 0.4;
+}
+
+.rival-buttons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 6px;
+}
+
+.rival-buttons button {
+  padding: 8px 6px;
+  background: #1f2937;
+  border: 2px solid transparent;
+  line-height: 1.3;
+}
+
+.rival-buttons button small {
+  display: block;
+  color: #9ca3af;
+  font-size: 11px;
+}
+
+.rival-buttons button.active {
+  border-color: #f97316;
+}
+
+.about {
+  min-height: 36px;
+  color: #9ca3af;
+  font-size: 13px;
+}
+
+.mini-legend {
+  font-size: 12px;
+  color: #9ca3af;
+}
+
+.dot,
+.line {
+  display: inline-block;
+  margin: 0 4px 0 10px;
+  vertical-align: middle;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.line {
+  width: 16px;
+  height: 4px;
+  border-radius: 2px;
+}
+
+.yellow { background: #facc15; }
+.blue { background: #60a5fa; }
+.orange { background: #f97316; }
+.cyan { background: #22d3ee; opacity: 0.5; }
+
+.rival-controls {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  font-size: 14px;
+}
+
+select {
+  margin-left: 4px;
+  padding: 6px;
+  border-radius: 6px;
+  background: #1f2937;
+  color: #e6e6e6;
+  border: none;
+}
+
+/* ---------- Results card ---------- */
+
+.results {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 8px;
+  background: #141826;
+}
+
+.results.hidden {
+  display: none;
+}
+
+.results table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.results th,
+.results td {
+  padding: 6px;
+  text-align: left;
+  border-bottom: 1px solid #1f2937;
+}
+
+.verdict {
+  margin: 10px 0 0;
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.verdict.win { color: #22c55e; }
+.verdict.tie { color: #facc15; }
+.verdict.lose { color: #ef4444; }
+
+.note {
+  margin: 6px 0 0;
+  color: #9ca3af;
+  font-size: 13px;
 }

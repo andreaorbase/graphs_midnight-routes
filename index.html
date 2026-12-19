@@ -13,28 +13,62 @@
     &nbsp;|&nbsp; Yellow ring: stops you can drive to next
   </p>
 
-  <div class="game">
-    <canvas id="map" width="900" height="620"></canvas>
+  <div class="layout">
+    <!-- Left: the player's map -->
+    <div class="game">
+      <canvas id="map" width="900" height="620"></canvas>
 
-    <div class="bar">
-      <div class="controls">
-        <button id="newMap">New Map</button>
-        <button id="undo" class="secondary">Undo</button>
-        <button id="restart" class="secondary">Restart Route</button>
+      <div class="bar">
+        <div class="controls">
+          <button id="newMap">New Map</button>
+          <button id="undo" class="secondary">Undo</button>
+          <button id="restart" class="secondary">Restart Route</button>
+        </div>
+        <div class="counter">
+          Steps: <strong id="steps">0</strong>
+          &nbsp;&nbsp;
+          Total cost: <strong id="cost">0</strong>
+        </div>
       </div>
-      <div class="counter">
-        Steps: <strong id="steps">0</strong>
-        &nbsp;&nbsp;
-        Total cost: <strong id="cost">0</strong>
-      </div>
+
+      <p id="status" class="status"></p>
     </div>
 
-    <p id="status" class="status"></p>
+    <!-- Right: the rival's view -->
+    <div id="rivalPanel" class="rival locked">
+      <h2 id="rivalTitle">Reach Stop B to unlock opponents</h2>
+
+      <div id="rivalButtons" class="rival-buttons"></div>
+      <p id="rivalAbout" class="about"></p>
+
+      <canvas id="mini" width="900" height="620"></canvas>
+      <p class="mini-legend">
+        <span class="dot yellow"></span> waiting to check
+        <span class="dot blue"></span> checked
+        <span class="line orange"></span> rival's route
+        <span class="line cyan"></span> your route
+      </p>
+
+      <div class="rival-controls">
+        <button id="replay" class="secondary" disabled>Replay</button>
+        <label>
+          Speed
+          <select id="speed">
+            <option value="700">Slow</option>
+            <option value="350" selected>Normal</option>
+            <option value="120">Fast</option>
+          </select>
+        </label>
+      </div>
+
+      <div id="results" class="results hidden"></div>
+    </div>
   </div>
 
   <script src="js/graph.js"></script>
   <script src="js/decor.js"></script>
   <script src="js/algorithms.js"></script>
+  <script src="js/rival.js"></script>
   <script src="js/game.js"></script>
 </body>
 </html>

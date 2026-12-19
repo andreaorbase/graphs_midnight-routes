@@ -1,5 +1,6 @@
 // Canvas drawing, player controls, race flow, stats card, and replay.
-// For now: the player drives from A to B by clicking stops.
+// The player drives from A to B by clicking stops. When they reach B,
+// the rival panel (rival.js) unlocks.
 
 const canvas = document.getElementById("map");
 const ctx = canvas.getContext("2d");
@@ -20,6 +21,7 @@ function newMap() {
 
 function restartRoute() {
   player = { path: [map.start], cost: 0, finished: false };
+  resetRival();
   update();
 }
 
@@ -40,7 +42,7 @@ function moveTo(stop) {
 }
 
 function undo() {
-  if (player.path.length <= 1) return;
+  if (player.path.length <= 1 || player.finished) return;
   const last = player.path.pop();
   player.cost -= map.graph.neighbors(currentStop()).get(last).cost;
   player.finished = false;
@@ -75,11 +77,17 @@ canvas.addEventListener("mousemove", e => {
 
 function update() {
   drawMap();
+  drawMini();
   stepsText.textContent = player.path.length - 1;
   costText.textContent = player.cost;
   statusText.textContent = player.finished
-    ? `You reached Stop B with a total cost of ${player.cost}.`
+    ? `You reached Stop B with a total cost of ${player.cost}. Now choose your opponent.`
     : "Click a highlighted stop to drive there.";
+
+  // Once you reach B, your route is locked and the opponents unlock
+  document.getElementById("undo").disabled = player.finished || player.path.length <= 1;
+  document.getElementById("restart").disabled = player.finished || player.path.length <= 1;
+  setRivalLocked(!player.finished);
 }
 
 function drawRoad(p, q, color, width, dash = []) {
