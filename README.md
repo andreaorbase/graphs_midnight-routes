@@ -51,9 +51,9 @@ A* uses straight-line distance to Stop B as its heuristic. Since every road cost
 ```
 index.html          Page layout
 css/style.css       Styles
-assets/             Building and tree images (decoration only)
+assets/             Building, house, and tree images (decoration only)
 js/graph.js         Graph class (adjacency list) and map generation
-js/decor.js         Places buildings and trees along the roads
+js/decor.js         Places buildings, houses, and trees along the roads
 js/algorithms.js    DFS, BFS, Greedy Best-First, Dijkstra, A*
 js/game.js          Canvas drawing, player controls, race and replay
 ```

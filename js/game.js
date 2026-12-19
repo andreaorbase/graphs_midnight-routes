@@ -1,44 +1,131 @@
 // Canvas drawing, player controls, race flow, stats card, and replay.
-// For now: draws a random map. Click "New Map" for another one.
+// For now: the player drives from A to B by clicking stops.
 
 const canvas = document.getElementById("map");
 const ctx = canvas.getContext("2d");
+const stepsText = document.getElementById("steps");
+const costText = document.getElementById("cost");
+const statusText = document.getElementById("status");
 
 let map;
+let player; // { path: [stop ids], cost, finished }
+
+// ---------- Setup ----------
 
 function newMap() {
   map = generateMap();
   map.decor = generateDecor(map.graph, canvas.width, canvas.height);
-  drawMap(map);
+  restartRoute();
 }
 
-function drawMap({ graph, start, goal, decor }) {
+function restartRoute() {
+  player = { path: [map.start], cost: 0, finished: false };
+  update();
+}
+
+function currentStop() {
+  return player.path[player.path.length - 1];
+}
+
+// ---------- Player moves ----------
+
+function moveTo(stop) {
+  const road = map.graph.neighbors(currentStop()).get(stop);
+  if (!road || player.finished) return; // only neighbors can be clicked
+
+  player.path.push(stop);
+  player.cost += road.cost;
+  if (stop === map.goal) player.finished = true;
+  update();
+}
+
+function undo() {
+  if (player.path.length <= 1) return;
+  const last = player.path.pop();
+  player.cost -= map.graph.neighbors(currentStop()).get(last).cost;
+  player.finished = false;
+  update();
+}
+
+// Which stop (if any) is at this mouse position?
+function stopAt(event) {
+  const rect = canvas.getBoundingClientRect();
+  const x = (event.clientX - rect.left) * (canvas.width / rect.width);
+  const y = (event.clientY - rect.top) * (canvas.height / rect.height);
+  for (const [id, s] of map.graph.stops) {
+    if (Math.hypot(s.x - x, s.y - y) <= 16) return id;
+  }
+  return null;
+}
+
+function isClickable(stop) {
+  return stop !== null && !player.finished && map.graph.neighbors(currentStop()).has(stop);
+}
+
+canvas.addEventListener("click", e => {
+  const stop = stopAt(e);
+  if (isClickable(stop)) moveTo(stop);
+});
+
+canvas.addEventListener("mousemove", e => {
+  canvas.style.cursor = isClickable(stopAt(e)) ? "pointer" : "default";
+});
+
+// ---------- Drawing ----------
+
+function update() {
+  drawMap();
+  stepsText.textContent = player.path.length - 1;
+  costText.textContent = player.cost;
+  statusText.textContent = player.finished
+    ? `You reached Stop B with a total cost of ${player.cost}.`
+    : "Click a highlighted stop to drive there.";
+}
+
+function drawRoad(p, q, color, width, dash = []) {
+  ctx.beginPath();
+  ctx.moveTo(p.x, p.y);
+  ctx.lineTo(q.x, q.y);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.setLineDash(dash);
+  ctx.stroke();
+  ctx.setLineDash([]);
+}
+
+function drawMap() {
+  const { graph, start, goal, decor } = map;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-  // Buildings and trees go under everything else
+  // Buildings, houses, and trees go under everything else
   drawDecor(ctx, decor);
 
   // Roads
   for (const road of graph.allRoads()) {
+    const haunted = road.danger > 0;
+    drawRoad(
+      graph.stops.get(road.a),
+      graph.stops.get(road.b),
+      haunted ? "#a855f7" : "#4b5563",
+      haunted ? 4 : 3,
+      haunted ? [8, 6] : []
+    );
+  }
+
+  // Player's route so far
+  for (let i = 1; i < player.path.length; i++) {
+    drawRoad(graph.stops.get(player.path[i - 1]), graph.stops.get(player.path[i]), "#22d3ee", 6);
+  }
+
+  // Cost labels
+  for (const road of graph.allRoads()) {
     const p = graph.stops.get(road.a);
     const q = graph.stops.get(road.b);
-    const haunted = road.danger > 0;
-
-    ctx.beginPath();
-    ctx.moveTo(p.x, p.y);
-    ctx.lineTo(q.x, q.y);
-    ctx.strokeStyle = haunted ? "#a855f7" : "#4b5563";
-    ctx.lineWidth = haunted ? 4 : 3;
-    ctx.setLineDash(haunted ? [8, 6] : []);
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    // Cost label at the middle of the road
     const mx = (p.x + q.x) / 2;
     const my = (p.y + q.y) / 2;
     ctx.fillStyle = "#0b0d14";
     ctx.fillRect(mx - 16, my - 9, 32, 18);
-    ctx.fillStyle = haunted ? "#d8b4fe" : "#cbd5e1";
+    ctx.fillStyle = road.danger > 0 ? "#d8b4fe" : "#cbd5e1";
     ctx.font = "12px sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
@@ -46,9 +133,22 @@ function drawMap({ graph, start, goal, decor }) {
   }
 
   // Stops
+  const here = currentStop();
+  const nextStops = player.finished ? new Set() : new Set(graph.neighbors(here).keys());
+
   for (const [id, s] of graph.stops) {
     const isStart = id === start;
     const isGoal = id === goal;
+
+    // Yellow ring: stops you can click next
+    if (nextStops.has(id)) {
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, isStart || isGoal ? 19 : 13, 0, Math.PI * 2);
+      ctx.strokeStyle = "#facc15";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    }
+
     ctx.beginPath();
     ctx.arc(s.x, s.y, isStart || isGoal ? 14 : 8, 0, Math.PI * 2);
     ctx.fillStyle = isStart ? "#22c55e" : isGoal ? "#f59e0b" : "#e5e7eb";
@@ -57,12 +157,28 @@ function drawMap({ graph, start, goal, decor }) {
     if (isStart || isGoal) {
       ctx.fillStyle = "#0b0d14";
       ctx.font = "bold 13px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
       ctx.fillText(isStart ? "A" : "B", s.x, s.y + 1);
     }
   }
+
+  // Jeepney marker: where the player is now
+  const p = graph.stops.get(here);
+  ctx.beginPath();
+  ctx.arc(p.x, p.y, 6, 0, Math.PI * 2);
+  ctx.fillStyle = "#22d3ee";
+  ctx.fill();
+  ctx.strokeStyle = "#0b0d14";
+  ctx.lineWidth = 2;
+  ctx.stroke();
 }
 
-document.getElementById("newMap").addEventListener("click", newMap);
+// ---------- Buttons ----------
 
-// Wait for the building and tree images, then draw the first map
+document.getElementById("newMap").addEventListener("click", newMap);
+document.getElementById("undo").addEventListener("click", undo);
+document.getElementById("restart").addEventListener("click", restartRoute);
+
+// Wait for the images, then draw the first map
 loadDecorImages(newMap);

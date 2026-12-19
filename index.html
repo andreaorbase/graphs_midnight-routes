@@ -10,10 +10,27 @@
   <h1>Midnight Route</h1>
   <p class="legend">
     Gray road: normal &nbsp;|&nbsp; Purple dashed road: haunted (extra danger cost)
+    &nbsp;|&nbsp; Yellow ring: stops you can drive to next
   </p>
-  <button id="newMap">New Map</button>
-  <br>
-  <canvas id="map" width="900" height="620"></canvas>
+
+  <div class="game">
+    <canvas id="map" width="900" height="620"></canvas>
+
+    <div class="bar">
+      <div class="controls">
+        <button id="newMap">New Map</button>
+        <button id="undo" class="secondary">Undo</button>
+        <button id="restart" class="secondary">Restart Route</button>
+      </div>
+      <div class="counter">
+        Steps: <strong id="steps">0</strong>
+        &nbsp;&nbsp;
+        Total cost: <strong id="cost">0</strong>
+      </div>
+    </div>
+
+    <p id="status" class="status"></p>
+  </div>
 
   <script src="js/graph.js"></script>
   <script src="js/decor.js"></script>
