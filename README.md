@@ -1,6 +1,6 @@
 # Midnight Route
 
-A spooky jeepney race through a Cebu-inspired city after midnight. The player drives from Stop A to Stop B and tries to get there with the lowest total cost. Before each race, the player picks a rival driver powered by a graph algorithm, and both drive the same map.
+A spooky jeepney race through a city after midnight. The player drives from Stop A to Stop B and tries to get there with the lowest total cost. Before each race, the player picks a rival driver powered by a graph algorithm, and both drive the same map.
 
 CMSC 142 Final Project: Graph Application.
 
@@ -17,7 +17,7 @@ CS students learn BFS, DFS, Dijkstra, and A* from slides and code, but it is har
 - **Weight:** cost = road length + danger (danger >= 0)
 - **Type:** undirected, weighted
 - **Storage:** adjacency list in JavaScript (no graph library)
-- **Map generation:** a connected tree of stops is built first, then extra roads are added. BFS checks that a path from A to B exists. The map is regenerated if the check fails.
+- **Map generation:** stops are placed on a grid and nudged randomly, then connected to their neighbors. About 25% of roads are removed, and BFS checks after each removal that every stop is still reachable. About 30% of roads are haunted, with most ghosts placed on roads that head straight toward B, so the obvious route is often a trap.
 
 ## Rival Drivers
 
@@ -72,4 +72,4 @@ For live reload while coding, open the folder in VS Code and use the Live Server
 
 ## Limitation
 
-Maps are randomly generated, not real Cebu streets. Each road has only one cost, while real driving involves more factors such as traffic, time, and passengers.
+Maps are randomly generated, not real city streets. Each road has only one cost, while real driving involves more factors such as traffic, time, and passengers.

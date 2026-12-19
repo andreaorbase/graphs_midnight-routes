@@ -104,10 +104,34 @@ function generateMap(cols = 6, rows = 4, cell = 140) {
     if (bfsVisit(graph, start).size < graph.stops.size) graph.addRoad(road.a, road.b);
   }
 
-  // 4. Cost = road length + ghost danger on about 30% of roads
-  for (const road of graph.allRoads()) {
+  // 4. Cost = road length + ghost danger
+  //    Traps: ghosts like roads that head straight toward B, because those
+  //    are the "obvious" roads that BFS and Greedy are tempted to take.
+  const allRoads = graph.allRoads();
+  const hauntedTarget = Math.round(allRoads.length * 0.3);
+  const haunted = new Set();
+
+  // How much a road moves you toward B (0 = sideways, 1 = straight at B)
+  function towardGoal(road) {
+    const progress = Math.abs(graph.distance(road.a, goal) - graph.distance(road.b, goal));
+    return progress / graph.distance(road.a, road.b);
+  }
+
+  // Most ghosts (about 70%) go on roads that point toward B
+  for (const road of shuffle([...allRoads])) {
+    if (haunted.size >= hauntedTarget * 0.7) break;
+    if (towardGoal(road) > 0.6 && Math.random() < 0.6) haunted.add(road);
+  }
+
+  // Fill the rest with random haunted roads
+  for (const road of shuffle([...allRoads])) {
+    if (haunted.size >= hauntedTarget) break;
+    haunted.add(road);
+  }
+
+  for (const road of allRoads) {
     const length = graph.distance(road.a, road.b);
-    const danger = Math.random() < 0.3 ? Math.round(rand(50, 150)) : 0;
+    const danger = haunted.has(road) ? Math.round(rand(60, 150)) : 0;
     graph.setRoad(road.a, road.b, Math.round(length + danger), danger);
   }
 
