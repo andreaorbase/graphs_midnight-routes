@@ -97,7 +97,7 @@ canvas {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-top: 10px;
+  margin-bottom: 10px;
 }
 
 .controls {
@@ -138,7 +138,7 @@ button:disabled {
 .status {
   color: #9ca3af;
   font-size: 14px;
-  text-align: left;
+  min-height: 18px;
 }
 
 /* ---------- Rival panel ---------- */
@@ -172,6 +172,24 @@ button:disabled {
   background: #1f2937;
   border: 2px solid transparent;
   line-height: 1.3;
+}
+
+.rival-buttons button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+/* Small jeepney icon on each opponent card */
+.rival-buttons .jeep {
+  width: 26px;
+  height: auto;
+  opacity: 0.5;
+}
+
+.rival-buttons .label {
+  text-align: left;
 }
 
 .rival-buttons button small {
@@ -278,4 +296,74 @@ select {
   margin: 6px 0 0;
   color: #9ca3af;
   font-size: 13px;
+}
+
+/* ---------- Help button and popup ---------- */
+
+.help-button {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 20px;
+  font-weight: bold;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+  z-index: 10;
+}
+
+.help {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.6);
+  z-index: 20;
+}
+
+.help.hidden {
+  display: none;
+}
+
+.help-box {
+  position: relative;
+  max-width: 520px;
+  margin: 16px;
+  padding: 20px 24px;
+  border-radius: 10px;
+  background: #141826;
+  text-align: left;
+}
+
+.help-box h2 {
+  margin: 0 0 10px;
+}
+
+.help-box ol {
+  padding-left: 20px;
+  line-height: 1.6;
+}
+
+.help-legend {
+  padding-top: 10px;
+  border-top: 1px solid #1f2937;
+  color: #9ca3af;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.help-legend strong {
+  color: #e6e6e6;
+}
+
+.help-close {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  padding: 2px 10px;
+  background: transparent;
+  font-size: 22px;
 }

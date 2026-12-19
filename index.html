@@ -8,16 +8,11 @@
 </head>
 <body>
   <h1>Midnight Route</h1>
-  <p class="legend">
-    <strong>Gray road:</strong> normal &nbsp;|&nbsp; <strong>Purple dashed road:</strong> haunted (extra danger cost)
-    &nbsp;|&nbsp; <strong>Yellow ring:</strong> stops you can drive to next
-  </p>
+  <p id="status" class="status"></p>
 
   <div class="layout">
     <!-- Left: the player's map -->
     <div class="game">
-      <canvas id="map" width="900" height="620"></canvas>
-
       <div class="bar">
         <div class="controls">
           <button id="newMap">New Map</button>
@@ -31,7 +26,7 @@
         </div>
       </div>
 
-      <p id="status" class="status"></p>
+      <canvas id="map" width="900" height="620"></canvas>
     </div>
 
     <!-- Right: the rival's view -->
@@ -62,6 +57,27 @@
       </div>
 
       <div id="results" class="results hidden"></div>
+    </div>
+  </div>
+
+  <!-- Help button and popup -->
+  <button id="helpButton" class="help-button" aria-label="How to play">?</button>
+
+  <div id="help" class="help hidden">
+    <div class="help-box">
+      <button id="helpClose" class="help-close" aria-label="Close">&times;</button>
+      <h2>How to Play</h2>
+      <ol>
+        <li>Drive from <strong>Stop A</strong> to <strong>Stop B</strong> with the lowest total cost.</li>
+        <li>Click a stop with a yellow ring to drive there. Use Undo or Restart Route to change your route.</li>
+        <li>When you reach B, choose an opponent and watch how its algorithm finds a route.</li>
+        <li>Lowest total cost wins. A tie counts as a win.</li>
+      </ol>
+      <p class="help-legend">
+        <strong>Gray road:</strong> normal &nbsp;|&nbsp;
+        <strong>Purple dashed road:</strong> haunted (extra danger cost) &nbsp;|&nbsp;
+        <strong>Yellow ring:</strong> stops you can drive to next
+      </p>
     </div>
   </div>
 

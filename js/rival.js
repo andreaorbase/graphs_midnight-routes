@@ -21,12 +21,21 @@ let view = { discovered: new Set(), expanded: new Set(), current: null, pathShow
 
 for (const r of RIVALS) {
   const btn = document.createElement("button");
-  btn.innerHTML = `${r.name}<small>${r.algo}</small>`;
+  btn.innerHTML = `<img class="jeep" alt=""><span class="label">${r.name}<small>${r.algo}</small></span>`;
   btn.dataset.id = r.id;
   btn.disabled = true;
   btn.addEventListener("click", () => chooseRival(r.id));
   rivalButtons.appendChild(btn);
 }
+
+// Give each opponent a different jeepney color, in random order
+function shuffleJeepneyIcons() {
+  const colors = shuffle([1, 2, 3, 4, 5]);
+  [...rivalButtons.children].forEach((btn, i) => {
+    btn.querySelector(".jeep").src = `assets/jeepneys/jeepney${colors[i]}.png`;
+  });
+}
+shuffleJeepneyIcons();
 
 replayButton.addEventListener("click", () => {
   if (rival) chooseRival(rival.info.id);

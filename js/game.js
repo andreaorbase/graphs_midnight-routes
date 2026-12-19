@@ -16,6 +16,7 @@ let player; // { path: [stop ids], cost, finished }
 function newMap() {
   map = generateMap();
   map.decor = generateDecor(map.graph, canvas.width, canvas.height);
+  shuffleJeepneyIcons();
   restartRoute();
 }
 
@@ -187,6 +188,13 @@ function drawMap() {
 document.getElementById("newMap").addEventListener("click", newMap);
 document.getElementById("undo").addEventListener("click", undo);
 document.getElementById("restart").addEventListener("click", restartRoute);
+
+// Help popup: open with "?", close with the X, a click outside, or Esc
+const help = document.getElementById("help");
+document.getElementById("helpButton").addEventListener("click", () => help.classList.remove("hidden"));
+document.getElementById("helpClose").addEventListener("click", () => help.classList.add("hidden"));
+help.addEventListener("click", e => { if (e.target === help) help.classList.add("hidden"); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") help.classList.add("hidden"); });
 
 // Wait for the images, then draw the first map
 loadDecorImages(newMap);

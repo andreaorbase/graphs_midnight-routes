@@ -35,7 +35,7 @@ A* uses straight-line distance to Stop B as its heuristic. Since every road cost
 
 ## How to Play
 
-1. Click a stop with a yellow ring to drive there. Only stops connected to your current stop can be clicked.
+1. Click a stop with a yellow ring to drive there. Click the ? button in the bottom-right corner for a quick guide. Only stops connected to your current stop can be clicked.
 2. Use Undo or Restart Route if you change your mind.
 3. When you reach Stop B, your route is locked and the opponents unlock.
 4. Pick one of the 5 rivals. The small graph on the right shows how it thinks: yellow stops are waiting to be checked, blue stops have been checked, and its final route is drawn in orange.
@@ -61,7 +61,7 @@ A* uses straight-line distance to Stop B as its heuristic. Since every road cost
 ```
 index.html          Page layout
 css/style.css       Styles
-assets/             Building, house, and tree images (decoration only)
+assets/             Backdrop, jeepney icons, and building, house, and tree images
 js/graph.js         Graph class (adjacency list) and map generation
 js/decor.js         Places buildings, houses, and trees along the roads
 js/algorithms.js    DFS, BFS, Greedy Best-First, Dijkstra, A*
