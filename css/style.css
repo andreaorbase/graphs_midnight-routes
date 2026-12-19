@@ -16,6 +16,10 @@ h1 {
   font-size: 14px;
 }
 
+.legend strong {
+  color: #e6e6e6;
+}
+
 /* ---------- Layout: player map on the left, rival on the right ---------- */
 
 .layout {
@@ -119,13 +123,21 @@ button:disabled {
   opacity: 0.4;
 }
 
+.rival h2 {
+  text-align: center;
+}
+
+/* Cards wrap into centered rows (for example 3 on top, 2 below) */
 .rival-buttons {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 6px;
 }
 
 .rival-buttons button {
+  flex: 0 1 calc(33.333% - 6px);
+  min-width: 120px;
   padding: 8px 6px;
   background: #1f2937;
   border: 2px solid transparent;
@@ -146,6 +158,9 @@ button:disabled {
   min-height: 36px;
   color: #9ca3af;
   font-size: 13px;
+  font-style: italic;
+  text-align: center;
+  opacity: 0.7;
 }
 
 .mini-legend {
