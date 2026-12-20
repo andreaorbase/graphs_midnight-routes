@@ -119,11 +119,13 @@ function chooseRival(id) {
         stepStart = now;
       }
     } else if (view.pathShown < path.length - 1) {
-      // Part 2: the final route is drawn road by road
+      // Part 2: the final route is drawn road by road, with a click for each stop
+      if (view.current !== null) playSfx("algo_click"); // Stop A
       view.current = null;
       view.pathT = Math.min(1, (now - stepStart) / (duration * 0.6));
       if (view.pathT >= 1) {
         view.pathShown++;
+        playSfx("algo_click");
         view.pathT = 0;
         stepStart = now;
       }
@@ -168,6 +170,7 @@ function showResults() {
     <p class="note">Cheapest possible cost on this map: ${best}. Try another opponent.</p>
   `;
   resultsBox.classList.remove("hidden");
+  playSfx(cls === "lose" ? "lose" : "win");
 
   // Also show the result in the line above the map
   statusText.textContent = `${verdict} Your cost: ${you.cost}. ${rival.info.name}'s cost: ${r.cost}.`;

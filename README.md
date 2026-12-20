@@ -63,21 +63,24 @@ A* uses straight-line distance to Stop B as its heuristic. Since every road cost
 ## Features
 
 - New random map every game
+- Jeepney drives along each road (1 second per stop), with a ghost pop-up showing the extra cost on haunted roads
 - Steps and total cost counter while driving
 - Rivals unlock after reaching B, so the player cannot copy them
 - Step-by-step animation of each algorithm, with Replay and speed control
 - Results card: total cost, steps, stops explored, and Win, Tie, or Lose
 - Shows the cheapest possible cost on the map after each result
+- Background music and sound effects, with a volume panel (speaker button, bottom-right)
 
 ## Project Structure
 
 ```
 index.html          Page layout
 css/style.css       Styles
-assets/             Backdrop, jeepney icons, and building, house, and tree images
+assets/             Images (backdrop, jeepneys, buildings, houses, trees) and audio
 js/graph.js         Graph class (adjacency list) and map generation
 js/decor.js         Places buildings, houses, and trees along the roads
 js/algorithms.js    DFS, BFS, Greedy Best-First, Dijkstra, A*
+js/audio.js         Music, sound effects, and volume panel
 js/rival.js         Opponent buttons, algorithm animation, results card
 js/game.js          Main map drawing and player controls
 ```

@@ -11,6 +11,16 @@ const statusText = document.getElementById("status");
 let map;
 let player; // { path: [stop ids], cost, finished }
 
+const DRIVE_TIME = 1000; // ms to drive from one stop to the next
+
+let drive = null;   // jeepney moving right now: { from, to, road, start, ghostShown }
+let ghosts = [];    // ghost pop-ups on haunted roads: { x, y, danger, start }
+let heading = -Math.PI / 2; // direction the jeepney faces (starts facing up)
+let animFrame = null;
+
+const jeepImage = new Image();
+jeepImage.src = "assets/jeep.png";
+
 // ---------- Setup ----------
 
 function newMap() {
@@ -21,6 +31,8 @@ function newMap() {
 }
 
 function restartRoute() {
+  cancelDrive();
+  heading = -Math.PI / 2;
   player = { path: [map.start], cost: 0, finished: false };
   resetRival();
   update();
@@ -32,18 +44,64 @@ function currentStop() {
 
 // ---------- Player moves ----------
 
+// Start driving to a stop. The move counts once the jeepney arrives.
 function moveTo(stop) {
-  const road = map.graph.neighbors(currentStop()).get(stop);
-  if (!road || player.finished) return; // only neighbors can be clicked
+  const from = currentStop();
+  const road = map.graph.neighbors(from).get(stop);
+  if (!road || player.finished || drive) return; // only neighbors, one move at a time
 
-  player.path.push(stop);
-  player.cost += road.cost;
-  if (stop === map.goal) player.finished = true;
+  playSfx("choose_stop");
+  startEngine();
+  drive = { from, to: stop, road, start: performance.now(), ghostShown: false };
+  const p = map.graph.stops.get(from);
+  const q = map.graph.stops.get(stop);
+  heading = Math.atan2(q.y - p.y, q.x - p.x);
+  drawMap(); // hide the yellow rings while driving
+  runAnimation();
+}
+
+// Arrived: add the stop and its cost
+function finishDrive() {
+  stopEngine();
+  player.path.push(drive.to);
+  player.cost += drive.road.cost;
+  if (drive.to === map.goal) player.finished = true;
+  drive = null;
   update();
 }
 
+function cancelDrive() {
+  if (drive) stopEngine();
+  drive = null;
+  ghosts = [];
+}
+
+// Animation loop: runs only while the jeepney or a ghost is moving
+function runAnimation() {
+  if (animFrame) return;
+  const tick = now => {
+    if (drive) {
+      const t = (now - drive.start) / DRIVE_TIME;
+      // Ghost pops up halfway along a haunted road
+      if (t >= 0.5 && !drive.ghostShown && drive.road.danger > 0) {
+        const p = map.graph.stops.get(drive.from);
+        const q = map.graph.stops.get(drive.to);
+        ghosts.push({ x: (p.x + q.x) / 2, y: (p.y + q.y) / 2, danger: drive.road.danger, start: now });
+        drive.ghostShown = true;
+      }
+      if (t >= 1) finishDrive();
+    }
+    ghosts = ghosts.filter(g => now - g.start < 1400);
+
+    drawMap(now);
+    if (drive || ghosts.length > 0) animFrame = requestAnimationFrame(tick);
+    else animFrame = null;
+  };
+  animFrame = requestAnimationFrame(tick);
+}
+
 function undo() {
-  if (player.path.length <= 1 || player.finished) return;
+  if (player.path.length <= 1 || player.finished || drive) return;
   const last = player.path.pop();
   player.cost -= map.graph.neighbors(currentStop()).get(last).cost;
   player.finished = false;
@@ -63,7 +121,7 @@ function stopAt(event) {
 }
 
 function isClickable(stop) {
-  return stop !== null && !player.finished && map.graph.neighbors(currentStop()).has(stop);
+  return stop !== null && !player.finished && !drive && map.graph.neighbors(currentStop()).has(stop);
 }
 
 canvas.addEventListener("click", e => {
@@ -104,7 +162,7 @@ function drawRoad(p, q, color, width, dash = []) {
   ctx.setLineDash([]);
 }
 
-function drawMap() {
+function drawMap(now = performance.now()) {
   const { graph, start, goal, decor } = map;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
@@ -128,6 +186,17 @@ function drawMap() {
     drawRoad(graph.stops.get(player.path[i - 1]), graph.stops.get(player.path[i]), "#22d3ee", 6);
   }
 
+  // Where the jeepney is right now (between two stops while driving)
+  let jeep = graph.stops.get(currentStop());
+  if (drive) {
+    const p = graph.stops.get(drive.from);
+    const q = graph.stops.get(drive.to);
+    const t = Math.min(1, (now - drive.start) / DRIVE_TIME);
+    const ease = t * t * (3 - 2 * t); // speed up, then slow down
+    jeep = { x: p.x + (q.x - p.x) * ease, y: p.y + (q.y - p.y) * ease };
+    drawRoad(p, jeep, "#22d3ee", 6); // route line follows the jeepney
+  }
+
   // Cost labels
   for (const road of graph.allRoads()) {
     const p = graph.stops.get(road.a);
@@ -145,7 +214,7 @@ function drawMap() {
 
   // Stops
   const here = currentStop();
-  const nextStops = player.finished ? new Set() : new Set(graph.neighbors(here).keys());
+  const nextStops = player.finished || drive ? new Set() : new Set(graph.neighbors(here).keys());
 
   for (const [id, s] of graph.stops) {
     const isStart = id === start;
@@ -174,15 +243,65 @@ function drawMap() {
     }
   }
 
-  // Jeepney marker: where the player is now
-  const p = graph.stops.get(here);
+  drawJeep(jeep.x, jeep.y);
+  for (const g of ghosts) drawGhost(g, now);
+}
+
+// The jeepney picture points up, so turn it a quarter turn more than the road angle
+function drawJeep(x, y) {
+  const h = 46;
+  const w = h * (jeepImage.width / jeepImage.height || 0.3);
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(heading + Math.PI / 2);
+  ctx.shadowColor = "rgba(0, 0, 0, 0.6)";
+  ctx.shadowBlur = 6;
+  if (jeepImage.complete && jeepImage.naturalWidth > 0) {
+    ctx.drawImage(jeepImage, -w / 2, -h / 2, w, h);
+  }
+  ctx.restore();
+}
+
+// A ghost floats up and fades out, showing the extra danger cost
+function drawGhost(g, now) {
+  const t = (now - g.start) / 1400;
+  const x = g.x;
+  const y = g.y - 20 - t * 30;
+  ctx.save();
+  ctx.globalAlpha = 1 - t;
+
+  // Body: round head with a wavy bottom
   ctx.beginPath();
-  ctx.arc(p.x, p.y, 6, 0, Math.PI * 2);
-  ctx.fillStyle = "#22d3ee";
+  ctx.arc(x, y - 4, 11, Math.PI, 0);
+  ctx.lineTo(x + 11, y + 10);
+  for (let i = 0; i < 4; i++) {
+    const bx = x + 11 - (i + 1) * 5.5;
+    ctx.quadraticCurveTo(bx + 2.75, y + (i % 2 ? 14 : 6), bx, y + 10);
+  }
+  ctx.closePath();
+  ctx.fillStyle = "#f5f3ff";
+  ctx.shadowColor = "#a855f7";
+  ctx.shadowBlur = 12;
   ctx.fill();
+
+  // Eyes
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = "#1e1b4b";
+  ctx.beginPath();
+  ctx.arc(x - 4, y - 4, 2, 0, Math.PI * 2);
+  ctx.arc(x + 4, y - 4, 2, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Extra cost
+  ctx.font = "bold 14px sans-serif";
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  ctx.lineWidth = 3;
   ctx.strokeStyle = "#0b0d14";
-  ctx.lineWidth = 2;
-  ctx.stroke();
+  ctx.strokeText(`+${g.danger}`, x + 15, y);
+  ctx.fillStyle = "#d8b4fe";
+  ctx.fillText(`+${g.danger}`, x + 15, y);
+  ctx.restore();
 }
 
 // ---------- Buttons ----------
