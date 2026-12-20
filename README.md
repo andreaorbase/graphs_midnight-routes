@@ -4,6 +4,13 @@ A spooky jeepney race through a city after midnight. The player drives from Stop
 
 CMSC 142 Final Project: Graph Application.
 
+**Play it here:** https://andreaorbase.github.io/graphs_midnight-routes/
+
+**Group members:**
+- Bentazal, Feahmar Jean
+- Layos, Queen Iris
+- Orbase, Andrea Mae
+
 ![Midnight Route screenshot](docs/screenshot.png)
 
 ## Problem
@@ -11,6 +18,10 @@ CMSC 142 Final Project: Graph Application.
 CS students learn BFS, DFS, Dijkstra, and A* from slides and code, but it is hard to see how they behave differently on the same map. Midnight Route makes them race on the same graph and shows each one's route, cost, and stops explored side by side.
 
 **Users:** CS students learning pathfinding algorithms (main), and casual players.
+
+## Why a Graph
+
+A road network is stops connected by roads, and each road has a cost. Finding the cheapest way from one stop to another is a shortest-path problem on a weighted graph. A graph is the natural fit: stops are nodes, roads are edges, and costs are edge weights.
 
 ## Graph Model
 
