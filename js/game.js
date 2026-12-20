@@ -310,12 +310,19 @@ document.getElementById("newMap").addEventListener("click", newMap);
 document.getElementById("undo").addEventListener("click", undo);
 document.getElementById("restart").addEventListener("click", restartRoute);
 
-// Help popup: open with "?", close with the X, a click outside, or Esc
+// Help popup: shown first when the page opens. Open again with "?",
+// close with the X, a click outside, or Esc. Closing it starts the music.
 const help = document.getElementById("help");
+
+function closeHelp() {
+  help.classList.add("hidden");
+  startMusic();
+}
+
 document.getElementById("helpButton").addEventListener("click", () => help.classList.remove("hidden"));
-document.getElementById("helpClose").addEventListener("click", () => help.classList.add("hidden"));
-help.addEventListener("click", e => { if (e.target === help) help.classList.add("hidden"); });
-document.addEventListener("keydown", e => { if (e.key === "Escape") help.classList.add("hidden"); });
+document.getElementById("helpClose").addEventListener("click", closeHelp);
+help.addEventListener("click", e => { if (e.target === help) closeHelp(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeHelp(); });
 
 // Wait for the images, then draw the first map
 loadDecorImages(newMap);

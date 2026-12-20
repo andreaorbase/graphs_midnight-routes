@@ -19,13 +19,11 @@ const music = new Audio(AUDIO_PATH + "background_music.mp3");
 music.loop = true;
 music.volume = volume.music;
 
-// Browsers only allow sound after the player clicks or presses a key,
-// so the music starts on the first interaction.
+// Browsers only allow sound after the player clicks or presses a key.
+// The music starts when the player closes the How to Play card (see game.js).
 function startMusic() {
   if (music.paused && volume.music > 0) music.play().catch(() => {});
 }
-document.addEventListener("pointerdown", startMusic);
-document.addEventListener("keydown", startMusic);
 
 // ---------- Sound effects ----------
 
