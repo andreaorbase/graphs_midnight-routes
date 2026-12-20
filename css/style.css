@@ -340,6 +340,7 @@ select {
 
 .help-box h2 {
   margin: 0 0 10px;
+  text-align: center;
 }
 
 .help-box ol {
